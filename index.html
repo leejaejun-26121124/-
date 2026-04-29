@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심플 D-Day 계산기</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 320px;
+        }
+
+        h1 { margin-bottom: 20px; font-size: 1.5rem; }
+
+        input[type="date"] {
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            width: 80%;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        #result {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #f1c40f;
+        }
+
+        .timer {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>나의 목표일 설정</h1>
+        <input type="date" id="target-date">
+        <div id="result">날짜를 선택하세요</div>
+        <div class="timer" id="timer-detail"></div>
+    </div>
+
+    <script>
+        const dateInput = document.getElementById('target-date');
+        const resultDisplay = document.getElementById('result');
+        const timerDetail = document.getElementById('timer-detail');
+
+        // 로컬 스토리지에서 저장된 날짜 불러오기
+        const savedDate = localStorage.getItem('targetDate');
+        if (savedDate) {
+            dateInput.value = savedDate;
+            startCount();
+        }
+
+        dateInput.addEventListener('change', (e) => {
+            localStorage.setItem('targetDate', e.target.value);
+            startCount();
+        });
+
+        function startCount() {
+            // 기존 타이머가 있다면 초기화 후 다시 시작
+            if (window.countInterval) clearInterval(window.countInterval);
+
+            window.countInterval = setInterval(() => {
+                const now = new Date();
+                const target = new Date(dateInput.value);
+                target.setHours(0, 0, 0, 0); // 날짜 기준 정오로 설정
+
+                const diff = target - now;
+
+                if (isNaN(diff)) return;
+
+                if (diff <= 0) {
+                    resultDisplay.innerText = "D-Day 종료!";
+                    timerDetail.innerText = "";
+                    clearInterval(window.countInterval);
+                    return;
+                }
+
+                // 시간 계산 논리
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+                resultDisplay.innerText = `D-${days}`;
+                timerDetail.innerText = `${hours}시간 ${mins}분 ${secs}초 남음`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
